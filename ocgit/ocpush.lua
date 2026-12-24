@@ -33,7 +33,7 @@ if not component.isAvailable("modem") then
   fail("a network card is required")
 end
 local modem = component.modem
-local port = tonumber(opts.port) or 2412
+local port = tonumber(opts.port) or 1001
 local CHUNK = 2048
 
 modem.open(port)
