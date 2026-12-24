@@ -43,7 +43,7 @@ if not modem then
 end
 
 local eeprom = P("eeprom")
-local port = tonumber(eeprom and eeprom.getData() or "") or 2412
+local port = tonumber(eeprom and eeprom.getData() or "") or 1001
 modem.open(port)
 if modem.isWireless() then pcall(modem.setStrength, 400) end
 say("ocnet: listening on port " .. port)
