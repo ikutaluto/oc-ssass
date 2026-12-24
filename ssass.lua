@@ -14,6 +14,8 @@ local config = {
   timeout = 8,                    --超时时长(秒)
   pollInterval = 0.15,            --轮询间隔(秒)
   outputInterval = 60,            --反物质向外部输出间隔周期
+  feedTick = 15,                  --正常发配延迟tick
+  minFeedTick = 12,               --错序发配延迟tick
 }
 
 for _, key in ipairs({"tankReserveAmount", "ssassMaintainAmount"}) do
@@ -51,8 +53,10 @@ local function feed()
   local amount = math.min(config.ssassMaintainAmount, transposer.getTankLevel(config.tankSide))
   amount = amount - amount % 16
   if amount > 0 then
-    transposer.transferFluid(config.tankSide, config.feedSide, amount)
+    local _, moved = transposer.transferFluid(config.tankSide, config.feedSide, amount)
+    return moved, amount
   end
+  return 0, 0
 end
 
 local function recover(watchSwitch)
@@ -119,6 +123,8 @@ local function runSession()
   local late = false
   local cycle = 0
   local lastCheck = computer.uptime()
+  local feedTick = config.feedTick
+  local goodStreak = 0
 
   while true do
     pullRedstone(config.pollInterval)
@@ -129,6 +135,16 @@ local function runSession()
         late = false
         fed = true
       else
+        if not fed then
+          feedTick = math.max(config.minFeedTick, feedTick - 1)
+          goodStreak = 0
+        else
+          goodStreak = goodStreak + 1
+          if goodStreak >= 10 then
+            feedTick = math.min(config.feedTick, feedTick + 1)
+            goodStreak = 0
+          end
+        end
         recover(false)
         cycle = cycle + 1
         if cycle % config.outputInterval == 0 then drainExcess() end
@@ -136,11 +152,18 @@ local function runSession()
       end
       lastProgress = machine.getWorkProgress()
     else
-      if cur >= 15 and not fed then
-        feed()
+      if cur >= feedTick and not fed then
+        local moved, want = feed()
         fed = true
         local after = machine.getWorkProgress()
-        if after < cur then late = true end
+        if after < cur then
+          late = true
+          feedTick = math.max(config.minFeedTick, feedTick - 1)
+          goodStreak = 0
+        elseif want > 0 and moved < want * 0.95 then
+          feedTick = math.max(config.minFeedTick, feedTick - 1)
+          goodStreak = 0
+        end
       end
       lastProgress = cur
     end
