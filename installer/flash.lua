@@ -237,29 +237,6 @@ ui.line("  2. ocnet listener (wireless script runner)")
 ui.line("")
 local kind = ui.ask("Choice", "1")
 
-if kind == "2" then
-  -- ocnet listener: only needs a port
-  ui.begin("ocnet listener", 5)
-  ui.line("Nodes listen on this port for ocpush broadcasts.")
-  ui.line("Use different ports for separate fleets.")
-  ui.line("")
-  local port = ui.ask("Port", "2412")
-  if not tonumber(port) then
-    term.clear()
-    fail("port must be a number")
-  end
-  local code = shrink(readFile(findSource("netboot.lua")))
-  confirmAndFlash({
-    "Type:    ocnet listener",
-    "Port:    " .. port,
-    "",
-  }, code, port, "OCNet Listener")
-  print("")
-  print("Put the EEPROM in a computer with a wireless network card and")
-  print("power on. Push scripts to it with: ocpush <script> --watch")
-  return
-end
-
 -- auto-installer ------------------------------------------------------------
 
 -- step 1: pick a configuration
