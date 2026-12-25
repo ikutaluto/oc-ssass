@@ -194,7 +194,3 @@ Linux 服务端按同一张对应表复制文件即可。不要用这个脚本�
 **改过文件、也重启了，节点编号却变了**
 
 只有在 `/home/node.info` 不存在时才会自动生成编号。不要删除这个文件来“刷新编号”；要改名请用 `/usr/bin/nodeinfo.lua <编号> [分组]`。
-
-## 仓库范围
-
-这条自动安装与自启动链路使用 `oc-manifest.cfg`、`shrc`、`nodeinfo.lua`、`ssass.lua` 和 `installer/` 中的安装器文件。`hive/`、`gui/`、`ocgit/` 等其他目录不在 `oc-manifest.cfg` 的安装清单里，本说明不涉及它们。
